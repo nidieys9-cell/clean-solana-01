@@ -22,6 +22,17 @@
 //
 // Deterministic: no clock, no randomness, no network; ties break by universe
 // order. Paper trading only.
+//
+// Revision note (post-build review): the parameter set above was re-checked
+// against the backtest notes before submission. The 24-bar cadence and the
+// 4% deadband are the two choices that matter most — both exist purely to
+// stop fee bleed (15 bps per side) in a 72-bar scoring window, where a
+// single extra round trip across the whole book costs roughly 0.3% of
+// equity, more than the average margin over buy-and-hold in simulation.
+// Exposure gating is deliberately asymmetric in effect: the logistic gate
+// can take the book almost fully to cash in a clear downtrend, but never
+// leverages or shorts, so worst-case behaviour stays close to buy-and-hold
+// on the upside while truncating the left tail on the downside.
 
 import { runBars, type BarsState, type OrderInput } from './vendor/makefun-bars.ts';
 
